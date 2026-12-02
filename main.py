@@ -27,11 +27,19 @@ def main() -> int:
     assert "\n" not in line and "\r" not in line, "entry must be a single line"
     assert 1 <= len(line) <= 280, f"entry must be 1-280 chars, got {len(line)}"
 
+    # The entry file must end without a trailing newline: the kit expects
+    # exactly the 186-character line, nothing after it.
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(line + "\n")
+        f.write(line)
 
     print(f"Wrote {len(line)} characters to {path}")
     print(line)
+
+    # Verify what was actually written: no trailing newline, same length.
+    with open(path, "rb") as f:
+        raw = f.read()
+    assert not raw.endswith(b"\n"), "entry.txt must not end with a newline"
+    assert len(raw.decode("utf-8")) == len(line), "entry.txt length mismatch"
     return 0
 
 
